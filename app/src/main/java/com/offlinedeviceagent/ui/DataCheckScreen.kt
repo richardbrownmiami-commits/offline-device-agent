@@ -83,10 +83,16 @@ fun DataCheckScreen(onBack: () -> Unit) {
                     context.assets.open("index/$name").bufferedReader().use { it.readText() }
                 }
                 val router = FeatureRouter(
-                    listOf(DeviceDataFeature(RoomSheetRepository(db.deviceDao()), store) { decision ->
-                        decisions.add(0, decision)
-                        if (decisions.size > 100) decisions.removeAt(decisions.size - 1)
-                    }),
+                    listOf(
+                        DeviceDataFeature(
+                            repository = RoomSheetRepository(db.deviceDao()),
+                            indexStore = store,
+                            recordDecision = { decision ->
+                                decisions.add(0, decision)
+                                if (decisions.size > 100) decisions.removeAt(decisions.size - 1)
+                            },
+                        ),
+                    ),
                     ConversationFallback(),
                 )
                 sampleReplies.clear()
