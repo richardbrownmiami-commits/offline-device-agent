@@ -9,7 +9,9 @@ import java.io.File
 
 class IsolationTest {
     private val store = IndexStore { name ->
-        javaClass.classLoader!!.getResource("index/$name")?.readText()
+        val file = File("src/test/resources/index/$name")
+        if (file.exists()) file.readText()
+        else javaClass.classLoader!!.getResource("index/$name")?.readText()
             ?: error("Missing test asset index/$name")
     }
 

@@ -21,7 +21,9 @@ class EngineTest {
         add(SheetKind.SMS, StoredRow(6, now - 1_000, "Rahul", "Dinner"))
     }
     private val store = IndexStore { name ->
-        javaClass.classLoader!!.getResource("index/$name")?.readText()
+        val file = java.io.File("src/test/resources/index/$name")
+        if (file.exists()) file.readText()
+        else javaClass.classLoader!!.getResource("index/$name")?.readText()
             ?: error("Missing test asset index/$name")
     }
     private val feature = DeviceDataFeature(fake, store)
