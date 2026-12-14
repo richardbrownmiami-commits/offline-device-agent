@@ -49,8 +49,8 @@ class IsolationTest {
                 val text = file.readText().lowercase()
                 forbidden.forEach { word ->
                     assertFalse(
-                        text.contains("\"${word.lowercase()}\""),
                         "${file.path} references session vocabulary '$word'",
+                        text.contains("\"${word.lowercase()}\""),
                     )
                 }
             }
