@@ -24,6 +24,8 @@ jobs:
           cache: gradle
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''
       - name: Decode update signing key
         if: ${{ env.DEBUG_KEYSTORE_B64 != '' }}
         run: |
