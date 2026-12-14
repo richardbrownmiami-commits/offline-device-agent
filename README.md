@@ -4,7 +4,7 @@ Offline Device Agent is a Kotlin/Jetpack Compose Android app that answers fixed 
 
 ## Install
 
-1. Download `app-debug.apk` from the GitHub Actions artifact or build with `./gradlew assembleDebug`.
+1. [Download the APK directly from this repository](https://github.com/richardbrownmiami-commits/offline-device-agent/raw/refs/heads/feature/offline-device-agent-foundation/downloads/app-debug.apk), or build with `./gradlew assembleDebug`.
 2. Enable installation from unknown sources for the installer app.
 3. Install the APK on an Android 11 ARMv7a device.
 
