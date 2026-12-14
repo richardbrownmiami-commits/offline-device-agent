@@ -1,0 +1,52 @@
+{
+  "sheet": "SMS",
+  "columns": {
+    "time": ["time", "when"],
+    "from": ["from", "by", "sender", "who"],
+    "message": ["containing", "contains", "about", "saying", "with", "word"]
+  },
+  "sessionWords": {
+    "any": ["any", "skip", "all"],
+    "finish": ["done", "ok"],
+    "stop": ["don't", "dont", "do not", "stop", "not"],
+    "leadIns": ["now", "also", "instead", "only", "just", "change", "to", "make", "it", "what", "about", "how", "and"],
+    "order": ["latest", "newest", "recent", "last", "previous"],
+    "time": ["today", "yesterday", "this", "week", "last", "hours", "hour", "days", "day", "ago", "since", "morning"],
+    "clear": ["clear", "remove"],
+    "switchEvents": {
+      "notification": ["notification", "notifications", "alert", "alerts", "message", "messages", "msg", "msgs"],
+      "sms": ["sms", "text", "texts"],
+      "call": ["call", "calls", "missed call", "missed calls"]
+    }
+  },
+  "templates": {
+    "questionHours": "How many hours?",
+    "questionMultiple": "{matches} matches {values}. Which one, or say all?",
+    "questionUnknownName": "I don't see '{value}' in your {sheet}. Names I have: {values}. Say one of them, or any.",
+    "noRowsTime": "No {status} {sheet} {from} {time}. Check earlier days?",
+    "noRows": "No rows match: {filters}. Which filter should I remove?",
+    "notUnderstoodQuestion": "I didn't understand. {question}",
+    "notUnderstoodEdit": "I didn't understand. Say a name, app or time to change it, or done.",
+    "notRowsTimeQuestion": "Check earlier days?",
+    "breakdownFrom": "By sender: {values}. Whose {sheet}?",
+    "breakdownTime": "By day: {values}. For what time?",
+    "countHeader": "{count} {sheet} matching {filters}. Newest {shown}:",
+    "header": "{count} {sheet} matching {filters}:",
+    "rowSms": "{time} - {from}: {message}",
+    "footer": "Say a new name, app or time to change it, 'now calls / texts / notifications' to switch, or 'done'.",
+    "showing": "Showing the newest {shown} of {count}.",
+    "noRowsAfterEdit": "No rows match: {filters}.",
+    "askFrom": "Which sender?",
+    "askMessage": "What text should the message contain?",
+    "finishReply": "Done.",
+    "stopReply": "Okay, I won't do that.",
+    "timeAgoNow": "just now",
+    "timeAgoMinutes": "{n} minutes ago",
+    "timeAgoHours": "{n} hours ago",
+    "timeAgoDays": "{n} days ago",
+    "durationSeconds": "{n} seconds",
+    "durationMinutes": "{n} minutes",
+    "durationHours": "{n} hours"
+  },
+  "breakdownOrder": ["from", "time"]
+}

@@ -1,0 +1,49 @@
+name: Android build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - name: Decode update signing key
+        if: ${{ env.DEBUG_KEYSTORE_B64 != '' }}
+        run: |
+          echo "$DEBUG_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/offline-device-agent-debug.keystore"
+          echo "DEBUG_KEYSTORE_PATH=$RUNNER_TEMP/offline-device-agent-debug.keystore" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: ./gradlew assembleDebug testDebugUnitTest
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/tests/testDebugUnitTest/
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
