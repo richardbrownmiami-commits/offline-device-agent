@@ -2,6 +2,7 @@ package com.offlinedeviceagent.ui
 
 import android.content.Context
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.OutlinedTextField
@@ -15,6 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.MaterialTheme
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
@@ -24,20 +29,23 @@ fun SettingsScreen(onBack: () -> Unit) {
     var sms by remember { mutableStateOf(prefs.getInt("sms", 30).toString()) }
     var call by remember { mutableStateOf(prefs.getInt("call", 30).toString()) }
     var saved by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(12.dp)) {
+    Column(Modifier.fillMaxSize().systemBarsPadding().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack) { Text("Back") }
-        Text("Retention days (0 keeps forever)")
-        OutlinedTextField(notification, { notification = it.filter(Char::isDigit) }, label = { Text("Notifications") })
-        OutlinedTextField(sms, { sms = it.filter(Char::isDigit) }, label = { Text("SMS") })
-        OutlinedTextField(call, { call = it.filter(Char::isDigit) }, label = { Text("Calls") })
-        TextButton(onClick = {
-            prefs.edit()
-                .putInt("notification", notification.toIntOrNull() ?: 30)
-                .putInt("sms", sms.toIntOrNull() ?: 30)
-                .putInt("call", call.toIntOrNull() ?: 30)
-                .apply()
-            saved = "Saved"
-        }) { Text("Save") }
-        Text(saved)
+        Text("Settings", style = MaterialTheme.typography.titleLarge)
+        SectionCard("Retention") {
+            Text("Retention days (0 keeps forever)", style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(notification, { notification = it.filter(Char::isDigit) }, label = { Text("Notifications") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(sms, { sms = it.filter(Char::isDigit) }, label = { Text("SMS") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(call, { call = it.filter(Char::isDigit) }, label = { Text("Calls") }, modifier = Modifier.fillMaxWidth())
+            androidx.compose.material3.Button(onClick = {
+                prefs.edit()
+                    .putInt("notification", notification.toIntOrNull() ?: 30)
+                    .putInt("sms", sms.toIntOrNull() ?: 30)
+                    .putInt("call", call.toIntOrNull() ?: 30)
+                    .apply()
+                saved = "Saved"
+            }) { Text("Save") }
+            if (saved.isNotBlank()) StatusChip(saved, StatusKind.Success)
+        }
     }
 }

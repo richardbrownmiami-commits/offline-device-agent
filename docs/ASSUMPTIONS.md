@@ -18,3 +18,6 @@ Implementation choices made because the design leaves them open:
 - When a typed name matches multiple stored values, the session asks for a choice or `all`; unknown names display the stored names.
 - No active session performs a database read. Ordinary Stage 2-4 words are present only in session JSON assets and session code.
 - Data Check table previews show up to 50 newest rows; copied reports omit message text and source values/phone numbers beyond aggregate counts.
+- UI timestamps use the device's current locale and local time zone in a short clock format; the app follows system light/dark mode.
+- The thinking indicator is shown for at least 400 ms even when local engine processing completes immediately; the delay is presentation-only.
+- In the session stepper, the active stage comes from presentation progress callbacks; while waiting for a session response, `Probe` and `Edit` labels are inferred from the current session presentation state.

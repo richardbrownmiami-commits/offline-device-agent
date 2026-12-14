@@ -20,7 +20,7 @@ class IsolationTest {
         val fake = FakeSheetRepository()
         val router = FeatureRouter(
             listOf(DeviceDataFeature(fake, store)),
-            ConversationFallback(store.loadGlobalTriggers().conversationFallback),
+            ConversationFallback(),
         )
         val sentences = listOf(
             "any", "yes", "now calls", "only missed", "latest", "done", "ok", "new",
@@ -44,6 +44,7 @@ class IsolationTest {
         val roots = listOf(
             File("src/main/java/com/offlinedeviceagent/core"),
             File("src/main/java/com/offlinedeviceagent/feature/devicedata/Stage1Gate.kt"),
+            File("src/main/java/com/offlinedeviceagent/ui"),
         )
         roots.forEach { root ->
             val files = if (root.isDirectory) root.walkTopDown().filter { it.extension == "kt" } else sequenceOf(root)
@@ -55,6 +56,22 @@ class IsolationTest {
                         text.contains("\"${word.lowercase()}\""),
                     )
                 }
+                val uiVocabularyTypes = listOf(
+                    "DeviceDataSession",
+                    "SessionIndex",
+                    "SessionVocabulary",
+                    "Stage2Vocabulary",
+                    "Stage3Vocabulary",
+                    "Stage4Vocabulary",
+                )
+                File("src/main/java/com/offlinedeviceagent/ui").walkTopDown()
+                    .filter { it.extension == "kt" }
+                    .forEach { file ->
+                        val source = file.readText()
+                        uiVocabularyTypes.forEach { type ->
+                            assertFalse("${file.path} references session vocabulary type $type", source.contains(type))
+                        }
+                    }
             }
         }
     }

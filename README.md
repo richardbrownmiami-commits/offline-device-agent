@@ -21,6 +21,14 @@ Offline Device Agent is a Kotlin/Jetpack Compose Android app that answers fixed 
 
 Open Chat and try `check latest notification from mom`, `show missed calls`, or `tell me notification in hours`. Open the top-menu Data check screen to view stored rows, counts, sample questions, engine decisions, and the last crash.
 
+## UI redesign check
+
+- [ ] Open the chat and send a normal sentence; observe the thinking bubble.
+- [ ] Send `check latest notification from Mom`; observe the session banner, stage stepper, rows, and filter chips.
+- [ ] Press **Cancel**.
+- [ ] Switch the phone to dark mode.
+- [ ] Rotate the phone.
+
 ## Debug keystore secret
 
 To sign release-refreshable debug builds with a persistent key:

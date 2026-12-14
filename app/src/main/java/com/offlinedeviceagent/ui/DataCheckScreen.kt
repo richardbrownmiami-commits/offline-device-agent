@@ -7,11 +7,14 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -60,52 +63,74 @@ fun DataCheckScreen(onBack: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().padding(12.dp).verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().systemBarsPadding().padding(16.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         TextButton(onClick = onBack) { Text("Back") }
-        Text(counts)
-        Text("Notifications")
-        notifications.forEach { Text(it) }
-        Text("SMS")
-        smsRows.forEach { Text(it) }
-        Text("Calls")
-        callRows.forEach { Text(it) }
-        Text(permissionAndImportReport(context))
-        Text("Engine decisions")
-        decisions.forEach {
-            Text("${it.stage} | ${it.matchedHeadings} | ${it.score} | ${it.filters} | ${it.rowCount} | ${it.elapsedMillis} ms")
+        Text("Data check", style = MaterialTheme.typography.titleLarge)
+        SectionCard("Stored data · $counts") {
+            TableSection("Notifications", notifications)
+            TableSection("SMS", smsRows)
+            TableSection("Calls", callRows)
         }
-        TextButton(onClick = {
-            val store = IndexStore { name ->
-                context.assets.open("index/$name").bufferedReader().use { it.readText() }
+        SectionCard("Permissions and import") {
+            Text(permissionAndImportReport(context), style = MaterialTheme.typography.bodySmall)
+        }
+        SectionCard("Sample questions") {
+            Button(onClick = {
+                val store = IndexStore { name ->
+                    context.assets.open("index/$name").bufferedReader().use { it.readText() }
+                }
+                val router = FeatureRouter(
+                    listOf(DeviceDataFeature(RoomSheetRepository(db.deviceDao()), store) {
+                        decisions.add(0, it)
+                        if (decisions.size > 100) decisions.removeAt(decisions.size - 1)
+                    }),
+                    ConversationFallback(),
+                )
+                sampleReplies.clear()
+                listOf(
+                    "check latest notification from mom",
+                    "show missed calls",
+                    "tell me notification in hours",
+                    "check calls",
+                    "check mom today",
+                    "check sms from mom",
+                    "check notifications today",
+                    "check outgoing calls latest",
+                ).forEach { sampleReplies += "${it}\n${router.handle(it).text}" }
+            }) { Text("Run sample questions") }
+            sampleReplies.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
+        SectionCard("Engine decisions") {
+            decisions.forEach {
+                Text(
+                    "${it.stage} | ${it.matchedHeadings} | ${it.score} | ${it.filters} | ${it.rowCount} | ${it.elapsedMillis} ms",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
-            val router = FeatureRouter(
-                listOf(DeviceDataFeature(RoomSheetRepository(db.deviceDao()), store) {
-                    decisions.add(0, it)
-                    if (decisions.size > 100) decisions.removeAt(decisions.size - 1)
-                }),
-                ConversationFallback(store.loadGlobalTriggers().conversationFallback),
-            )
-            sampleReplies.clear()
-            listOf(
-                "check latest notification from mom",
-                "show missed calls",
-                "tell me notification in hours",
-                "check calls",
-                "check mom today",
-                "check sms from mom",
-                "check notifications today",
-                "check outgoing calls latest",
-            ).forEach { sampleReplies += "${it}\n${router.handle(it).text}" }
-        }) { Text("Run sample questions") }
-        sampleReplies.forEach { Text(it) }
-        Text("Last crash")
-        Text(CrashReporter.lastCrash(context))
-        TextButton(onClick = {
+        }
+        SectionCard("Last crash") {
+            val crash = CrashReporter.lastCrash(context)
+            StatusChip(if (crash.startsWith("No crash")) "No crash recorded" else "Crash captured", if (crash.startsWith("No crash")) StatusKind.Success else StatusKind.Error)
+            Text(crash, style = MaterialTheme.typography.bodySmall)
+        }
+        Button(onClick = {
             val report = buildReport(context, counts, decisions)
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("Offline Device Agent report", report))
-        }) { Text("Copy report") }
+        }, modifier = Modifier.fillMaxWidth()) { Text("Copy report") }
+    }
+}
+
+@Composable
+private fun TableSection(title: String, rows: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        rows.forEach { row ->
+            DataTableRow(row.split(" | "))
+        }
+        if (rows.isEmpty()) Text("No rows stored.", style = MaterialTheme.typography.bodySmall)
     }
 }
 

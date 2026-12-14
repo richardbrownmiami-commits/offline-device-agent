@@ -30,7 +30,7 @@ class EngineTest {
 
     private fun router() = FeatureRouter(
         listOf(feature),
-        ConversationFallback(store.loadGlobalTriggers().conversationFallback),
+        ConversationFallback(),
     )
 
     @Test
@@ -124,9 +124,10 @@ class EngineTest {
         }
         val router = FeatureRouter(
             listOf(DeviceDataFeature(r, store)),
-            ConversationFallback(store.loadGlobalTriggers().conversationFallback),
+            ConversationFallback(),
         )
         val result = router.handle("check missed calls from Raj")
         assertNotEquals("", result.text)
+        assertEquals(result.text, result.reply.toPlainText())
     }
 }
