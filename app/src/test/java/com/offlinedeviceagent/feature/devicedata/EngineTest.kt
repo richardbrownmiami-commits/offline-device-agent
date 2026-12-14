@@ -60,7 +60,7 @@ class EngineTest {
         )
         noStarts.forEach {
             val result = router.handle(it)
-            assertTrue("Sentence should not start: $it", !result.banner?.sheetName?.isNotEmpty().equals(true))
+            assertTrue("Sentence should not start: $it", result.banner == null)
         }
         assertEquals(0, fake.readCount)
     }

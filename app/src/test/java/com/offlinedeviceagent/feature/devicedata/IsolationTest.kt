@@ -3,6 +3,7 @@ package com.offlinedeviceagent.feature.devicedata
 import com.offlinedeviceagent.core.ConversationFallback
 import com.offlinedeviceagent.core.FeatureRouter
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import java.io.File
 
@@ -47,8 +48,7 @@ class IsolationTest {
             files.forEach { file ->
                 val text = file.readText().lowercase()
                 forbidden.forEach { word ->
-                    assertEquals(
-                        false,
+                    assertFalse(
                         text.contains("\"${word.lowercase()}\""),
                         "${file.path} references session vocabulary '$word'",
                     )
