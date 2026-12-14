@@ -5,12 +5,12 @@ import com.offlinedeviceagent.core.SheetKind
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal data class EventWord(
+data class EventWord(
     val words: List<String>,
     val sheet: SheetKind,
 )
 
-internal data class GlobalTriggerIndex(
+data class GlobalTriggerIndex(
     val verbs: List<List<String>>,
     val events: List<EventWord>,
     val columns: Map<SheetKind, Map<String, DataColumn>>,
@@ -20,7 +20,7 @@ internal data class GlobalTriggerIndex(
     val conversationFallback: String,
 )
 
-internal data class SessionIndex(
+data class SessionIndex(
     val sheetName: String,
     val columns: Map<String, DataColumn>,
     val anyWords: List<List<String>>,
@@ -37,12 +37,12 @@ internal data class SessionIndex(
     val breakdownOrder: List<DataColumn>,
 )
 
-internal data class SourceGroup(
+data class SourceGroup(
     val apps: List<String>,
     val senders: List<String>,
 )
 
-internal class IndexStore(private val readAsset: (String) -> String) {
+class IndexStore(private val readAsset: (String) -> String) {
     fun loadGlobalTriggers(): GlobalTriggerIndex {
         val source = JSONObject(readAsset("stage1.json"))
         val verbs = source.getJSONArray("verbs").strings().map(::tokenizePhrase)

@@ -225,7 +225,7 @@ internal class DeviceDataSession(
         if (pending == null) {
             val potential = resolveUnpromptedValue(tokens)
             if (potential != null) {
-                question = Question.Value(potential.first, potential.second, rawText)
+                question = Question.Value(potential.first, emptyList(), rawText)
                 return withFilterLine(questionText())
             }
             return withFilterLine(template("notUnderstoodEdit"))

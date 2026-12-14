@@ -18,7 +18,10 @@ class TimeParser(
         val today = now.toLocalDate()
         val joined = tokens.joinToString(" ")
 
-        if ("today" in tokens) return range(today.atStartOfDay().toInstant(zoneId.rules.getOffset(now)), now.toInstant())
+        if ("today" in tokens) {
+            val start = today.atStartOfDay(zoneId).toInstant()
+            return range(start, now.toInstant())
+        }
         if ("yesterday" in tokens) {
             val start = today.minusDays(1).atStartOfDay().atZone(zoneId)
             val end = today.atStartOfDay().atZone(zoneId)
