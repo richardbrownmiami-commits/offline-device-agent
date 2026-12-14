@@ -1,0 +1,31 @@
+{
+  "verbs": ["check", "show", "tell me", "tellme"],
+  "events": {
+    "notification": ["notification", "notifications", "notif", "notifs", "alert", "alerts", "message", "messages", "msg", "msgs"],
+    "sms": ["sms", "text", "texts", "text message", "text messages"],
+    "call": ["call", "calls", "missed call", "missed calls", "miss call", "miss calls", "misscall"]
+  },
+  "columns": {
+    "notification": {
+      "time": ["today", "yesterday", "week", "hours", "hour", "day", "days", "latest", "newest", "recent", "last", "previous", "earlier", "since", "morning"],
+      "from": ["from", "by", "sender", "who"],
+      "message": ["containing", "contains", "about", "saying", "with", "word"],
+      "source": ["app", "source", "via"]
+    },
+    "sms": {
+      "time": ["today", "yesterday", "week", "hours", "hour", "day", "days", "latest", "newest", "recent", "last", "previous", "earlier", "since", "morning"],
+      "from": ["from", "by", "sender", "who"],
+      "message": ["containing", "contains", "about", "saying", "with", "word"]
+    },
+    "call": {
+      "time": ["today", "yesterday", "week", "hours", "hour", "day", "days", "latest", "newest", "recent", "last", "previous", "earlier", "since", "morning"],
+      "from": ["from", "by", "sender", "who"],
+      "status": ["missed", "received", "incoming", "outgoing", "answered", "rejected", "blocked", "voicemail"],
+      "duration": ["duration", "long", "seconds", "second", "minutes", "minute"]
+    }
+  },
+  "stopWords": ["don't", "dont", "do not", "stop", "not"],
+  "stopReply": "Okay, I won't do that.",
+  "nearMiss": "I can filter {sheet} by {columns}. Example: check latest notification from Mom.",
+  "conversationFallback": "I can answer questions about your notifications, texts and calls. Try: check missed calls today."
+}

@@ -10,4 +10,11 @@ These defaults were specified for the feature and should be treated as requireme
 - A Stage 4 event switch carries forward only From, Time, and newest-first ordering.
 - If a typed name matches multiple stored values, ask the user to choose one.
 
-No additional feature behavior is assumed here. The required `docs/DESIGN.md` is currently missing; implementation-specific assumptions must be added after that source document is provided.
+Implementation choices made because the design leaves them open:
+
+- SMS and dialer duplicate notification rules use Android's default SMS and default dialer packages.
+- The idle timeout is exactly 10 minutes and is defined once in `DeviceDataSession`.
+- Bank app groups contain the maintainable app names Paytm, Google Pay, PhonePe, and PayPal until `assets/index/groups.json` is edited.
+- When a typed name matches multiple stored values, the session asks for a choice or `all`; unknown names display the stored names.
+- No active session performs a database read. Ordinary Stage 2-4 words are present only in session JSON assets and session code.
+- Data Check table previews show up to 50 newest rows; copied reports omit message text and source values/phone numbers beyond aggregate counts.
