@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -23,9 +25,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
       - name: Decode update signing key
-        if: ${{ secrets.DEBUG_KEYSTORE_B64 != '' }}
-        env:
-          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        if: ${{ env.DEBUG_KEYSTORE_B64 != '' }}
         run: |
           echo "$DEBUG_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/offline-device-agent-debug.keystore"
           echo "DEBUG_KEYSTORE_PATH=$RUNNER_TEMP/offline-device-agent-debug.keystore" >> "$GITHUB_ENV"
