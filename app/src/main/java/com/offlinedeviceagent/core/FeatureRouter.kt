@@ -29,7 +29,7 @@ class FeatureRouter(
             return RouteResult(reply.text, null, reply.reply)
         }
 
-        progress.stage(Stage.Detect)
+        progress.stage(Stage.Detect, null)
         for (feature in features) {
             when (val decision = feature.tryStart(text)) {
                 is StartDecision.Started -> {

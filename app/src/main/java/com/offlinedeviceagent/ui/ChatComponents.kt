@@ -256,45 +256,45 @@ fun ThinkingBubble(stage: Stage, detail: String? = null, modifier: Modifier = Mo
             }
             Text(label, style = MaterialTheme.typography.labelSmall, color = LocalAgentColors.current.textSecondary)
         }
-
-        @Composable
-        private fun AnimatedThinkingDot(index: Int) {
-            val transition = rememberInfiniteTransition(label = "thinking-dot-$index")
-            val alpha by transition.animateFloat(
-                initialValue = 0.35f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(tween(400, delayMillis = index * 130), RepeatMode.Reverse),
-                label = "thinking-alpha-$index",
-            )
-            val scale by transition.animateFloat(
-                initialValue = 0.82f,
-                targetValue = 1.15f,
-                animationSpec = infiniteRepeatable(tween(400, delayMillis = index * 130), RepeatMode.Reverse),
-                label = "thinking-scale-$index",
-            )
-            Box(
-                Modifier.padding(end = if (index == 2) 12.dp else 5.dp)
-                    .size(6.dp)
-                    .scale(scale)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = alpha), CircleShape),
-            )
-        }
-
-        @Composable
-        private fun StaticThinkingDot(index: Int) {
-            Box(
-                Modifier.padding(end = if (index == 2) 12.dp else 5.dp)
-                    .size(6.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), CircleShape),
-            )
-        }
-
-        private fun systemAnimationsEnabled(context: android.content.Context): Boolean =
-            runCatching {
-                Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
-            }.getOrDefault(true)
     }
 }
+
+@Composable
+private fun AnimatedThinkingDot(index: Int) {
+    val transition = rememberInfiniteTransition(label = "thinking-dot-$index")
+    val alpha by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(400, delayMillis = index * 130), RepeatMode.Reverse),
+        label = "thinking-alpha-$index",
+    )
+    val scale by transition.animateFloat(
+        initialValue = 0.82f,
+        targetValue = 1.15f,
+        animationSpec = infiniteRepeatable(tween(400, delayMillis = index * 130), RepeatMode.Reverse),
+        label = "thinking-scale-$index",
+    )
+    Box(
+        Modifier.padding(end = if (index == 2) 12.dp else 5.dp)
+            .size(6.dp)
+            .scale(scale)
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = alpha), CircleShape),
+    )
+}
+
+@Composable
+private fun StaticThinkingDot(index: Int) {
+    Box(
+        Modifier.padding(end = if (index == 2) 12.dp else 5.dp)
+            .size(6.dp)
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), CircleShape),
+    )
+}
+
+private fun systemAnimationsEnabled(context: android.content.Context): Boolean =
+    runCatching {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+    }.getOrDefault(true)
 
 @Composable
 fun SessionBannerCard(

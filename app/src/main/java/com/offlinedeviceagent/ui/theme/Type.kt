@@ -29,7 +29,7 @@ val AgentTypography = Typography(
     titleLarge = textStyle(22, 28, SemiBold),
 )
 
-val BodyLabelTypography = textStyle(12, 16, Medium, 0)
+val BodyLabelTypography = textStyle(12, 16, Medium, 0f)
 val TabularTypography = TextStyle(
     fontFamily = FontFamily.Default,
     fontSize = 12.sp,

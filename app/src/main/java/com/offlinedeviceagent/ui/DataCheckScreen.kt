@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -82,8 +83,8 @@ fun DataCheckScreen(onBack: () -> Unit) {
                     context.assets.open("index/$name").bufferedReader().use { it.readText() }
                 }
                 val router = FeatureRouter(
-                    listOf(DeviceDataFeature(RoomSheetRepository(db.deviceDao()), store) {
-                        decisions.add(0, it)
+                    listOf(DeviceDataFeature(RoomSheetRepository(db.deviceDao()), store) { decision ->
+                        decisions.add(0, decision)
                         if (decisions.size > 100) decisions.removeAt(decisions.size - 1)
                     }),
                     ConversationFallback(),

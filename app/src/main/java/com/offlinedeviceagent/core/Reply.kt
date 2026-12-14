@@ -45,7 +45,7 @@ enum class Stage {
 }
 
 fun interface EngineProgress {
-    fun stage(stage: Stage, detail: String? = null)
+    fun stage(stage: Stage, detail: String?)
 }
 
 object NoOpEngineProgress : EngineProgress {
