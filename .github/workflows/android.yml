@@ -33,6 +33,14 @@ jobs:
           echo "DEBUG_KEYSTORE_PATH=$RUNNER_TEMP/offline-device-agent-debug.keystore" >> "$GITHUB_ENV"
       - name: Build and test
         run: ./gradlew assembleDebug testDebugUnitTest
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/tests/testDebugUnitTest/
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
