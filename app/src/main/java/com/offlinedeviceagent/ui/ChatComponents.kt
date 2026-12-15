@@ -415,7 +415,7 @@ fun EmptyChatState(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(8.dp))
         Text("check latest notification from Mom", color = LocalAgentColors.current.textSecondary)
         Text("show missed calls today", color = LocalAgentColors.current.textSecondary)
-        Text("tell me texts from Rahul", color = LocalAgentColors.current.textSecondary)
+        Text("tell me texts from Alex", color = LocalAgentColors.current.textSecondary)
     }
 }
 
@@ -591,12 +591,12 @@ private fun PreviewDataReply() {
             "7 notifications",
             listOf(
                 ReplyRow("2m ago", "Mom", "Bank alert", "Bank"),
-                ReplyRow("10m ago", "Rahul", "Hello", "WhatsApp"),
+                ReplyRow("10m ago", "Alex", "Hello", "Chat"),
             ),
-            ReplyBreakdown("By app", listOf(ValueCount("WhatsApp", 4), ValueCount("Messages", 2))),
+            ReplyBreakdown("By app", listOf(ValueCount("Chat", 4), ValueCount("Messages", 2))),
             listOf("Notification", "From: Mom", "Newest first"),
             "Which app?",
-            "Say a new name, app or time to change it, or done.",
+            "Say a new name, app or time to change it, or finish.",
             "preview",
         ),
         "9:41 AM",
