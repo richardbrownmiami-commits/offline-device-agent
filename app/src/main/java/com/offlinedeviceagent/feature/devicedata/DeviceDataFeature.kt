@@ -2,13 +2,19 @@ package com.offlinedeviceagent.feature.devicedata
 
 import com.offlinedeviceagent.core.DataColumn
 import com.offlinedeviceagent.core.EngineDecision
+import com.offlinedeviceagent.core.EngineProgress
 import com.offlinedeviceagent.core.Feature
+import com.offlinedeviceagent.core.NoOpEngineProgress
 import com.offlinedeviceagent.core.QueryFilters
+import com.offlinedeviceagent.core.Reply
+import com.offlinedeviceagent.core.ReplyBreakdown
+import com.offlinedeviceagent.core.ReplyRow
 import com.offlinedeviceagent.core.Session
 import com.offlinedeviceagent.core.SessionBanner
 import com.offlinedeviceagent.core.SessionReply
 import com.offlinedeviceagent.core.SheetKind
 import com.offlinedeviceagent.core.SheetRepository
+import com.offlinedeviceagent.core.Stage as EngineStage
 import com.offlinedeviceagent.core.StartDecision
 import com.offlinedeviceagent.core.TextNormalizer
 
@@ -16,6 +22,7 @@ class DeviceDataFeature(
     private val repository: SheetRepository,
     private val indexStore: IndexStore,
     private val recordDecision: (EngineDecision) -> Unit = {},
+    private val progress: EngineProgress = NoOpEngineProgress,
 ) : Feature {
     private val globalIndex = indexStore.loadGlobalTriggers()
     private val gate = Stage1Gate(globalIndex)
@@ -31,6 +38,7 @@ class DeviceDataFeature(
                     initialColumns = result.columns,
                     score = result.score,
                     recordDecision = recordDecision,
+                    progress = progress,
                 )
                 val firstReply = session.start(text)
                 StartDecision.Started(session, firstReply)
@@ -85,6 +93,7 @@ internal class DeviceDataSession(
     private val initialColumns: Set<DataColumn>,
     private val score: Int,
     private val recordDecision: (EngineDecision) -> Unit,
+    private val progress: EngineProgress,
 ) : Session {
     private enum class Stage { PROBE, EDIT, CLOSED }
 
@@ -111,14 +120,18 @@ internal class DeviceDataSession(
     private var question: Question? = null
     private var stage = Stage.PROBE
     private var lastAnswer = ""
+    override var lastReply: Reply = Reply.Text("")
+        private set
     private var lastActivityMillis = System.currentTimeMillis()
     private var latestExplicit = false
     private var lastCount = 0
+    private val answerWriter = AnswerWriter(::timeAgo, ::durationText)
 
     override val banner: SessionBanner
         get() = SessionBanner(sheet.displayName, filterLine())
 
     fun start(text: String): String {
+        progress.stage(EngineStage.Probe, sheet.displayName)
         parseInitial(text)
         if (question != null) {
             stage = Stage.PROBE
@@ -145,11 +158,22 @@ internal class DeviceDataSession(
         }
 
         val reply = when (stage) {
-            Stage.PROBE -> answerProbe(tokens, text)
-            Stage.EDIT -> edit(tokens, text)
+            Stage.PROBE -> {
+                progress.stage(EngineStage.Probe, sheet.displayName)
+                answerProbe(tokens, text)
+            }
+            Stage.EDIT -> {
+                progress.stage(EngineStage.Edit, sheet.displayName)
+                edit(tokens, text)
+            }
             Stage.CLOSED -> lastAnswer
         }
-        return SessionReply(reply, stage != Stage.CLOSED, if (stage != Stage.CLOSED) banner else null)
+        return SessionReply(
+            reply,
+            stage != Stage.CLOSED,
+            if (stage != Stage.CLOSED) banner else null,
+            if (lastReply.toPlainText() == reply) lastReply else Reply.Text(reply),
+        )
     }
 
     override fun cancel(): SessionReply {
@@ -413,6 +437,7 @@ internal class DeviceDataSession(
         lastCount = repository.count(sheet, filters)
         val rows = repository.rows(sheet, filters, DISPLAY_LIMIT)
         val stageName = if (stage == Stage.EDIT) "Stage 4" else "Stage 2"
+        progress.stage(EngineStage.Answer, sheet.displayName)
 
         if (lastCount == 0) {
             val hasTime = filters.timeFrom != null || filters.timeUntil != null
@@ -425,11 +450,13 @@ internal class DeviceDataSession(
                     .replace("{from}", filters.fromName?.let { "from $it" }.orEmpty())
                     .replace("{time}", timeLabel?.let { " $it" } ?: "")
                 logDecision(stageName, lastCount, startedAt)
+                progress.stage(EngineStage.Probe, sheet.displayName)
                 return withFilterLine(reply)
             }
             question = Question.Breakdown(DataColumn.FROM, names)
             stage = Stage.PROBE
             logDecision(stageName, lastCount, startedAt)
+            progress.stage(EngineStage.Probe, sheet.displayName)
             return withFilterLine(
                 template("noRows").replace("{filters}", filterLine().removePrefix("Filters: ")),
             )
@@ -446,15 +473,69 @@ internal class DeviceDataSession(
                 val prompt = breakdownTemplate(breakdown.first).replace("{values}", values)
                     .replace("{sheet}", sheet.displayName.lowercase())
                 logDecision(stageName, lastCount, startedAt)
-                return withFilterLine("$body\n$prompt")
+                val complete = withFilterLine("$body\n$prompt")
+                lastReply = structuredReply(body, rows, null, "$prompt\n${filterLine()}", complete, counts)
+                progress.stage(EngineStage.Probe, sheet.displayName)
+                return complete
             }
         }
 
         stage = Stage.EDIT
         val answer = renderRows(rows, lastCount, includeFooter = true)
         lastAnswer = withFilterLine(answer)
+        lastReply = structuredReply(
+            answer,
+            rows,
+            null,
+            filterLine(),
+            lastAnswer,
+            null,
+        )
+        progress.stage(EngineStage.Edit, sheet.displayName)
         logDecision(stageName, lastCount, startedAt)
         return lastAnswer
+    }
+
+    private fun structuredReply(
+        renderedRows: String,
+        rows: List<com.offlinedeviceagent.core.StoredRow>,
+        breakdown: ReplyBreakdown?,
+        questionAndFilters: String,
+        plainText: String,
+        counts: List<com.offlinedeviceagent.core.ValueCount>?,
+    ): Reply.Data {
+        val lines = renderedRows.lines()
+        val header = lines.firstOrNull().orEmpty()
+        val footer = index.templates["footer"]
+        val extractedBreakdown = breakdown ?: counts?.let { values ->
+            val column = index.breakdownOrder.firstOrNull { it !in filledColumns } ?: return@let null
+            ReplyBreakdown(
+                label = when (column) {
+                    DataColumn.FROM -> "By sender"
+                    DataColumn.TIME -> "By day"
+                    else -> "By app"
+                },
+                values = values,
+            )
+        }
+        val question = questionAndFilters.lineSequence().firstOrNull {
+            it.startsWith("Which ") || it.startsWith("Whose ") || it.startsWith("For what ")
+        }
+        return answerWriter.data(
+            sheet = sheet,
+            header = header,
+            rows = rows,
+            breakdown = extractedBreakdown,
+            filters = filterLine().removePrefix("Filters: ").split(" / ").map { item ->
+                when (item) {
+                    "newest first" -> "Newest first"
+                    else -> item.replace(" = ", ": ")
+                }
+            },
+            question = question,
+            footer = footer.takeIf { question == null },
+            plainText = plainText,
+        )
     }
 
     private fun renderRows(rows: List<com.offlinedeviceagent.core.StoredRow>, count: Int, includeFooter: Boolean): String {
