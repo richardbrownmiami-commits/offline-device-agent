@@ -1,7 +1,7 @@
 {
   "groups": {
     "bank": {
-      "apps": ["Paytm", "Google Pay", "PhonePe", "PayPal"],
+      "apps": ["Bank", "Paytm", "Google Pay", "PhonePe", "PayPal"],
       "senders": []
     }
   }

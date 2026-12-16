@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import com.offlinedeviceagent.data.CallEntity
 import com.offlinedeviceagent.data.DeviceDatabase
 import com.offlinedeviceagent.data.SmsEntity
+import com.offlinedeviceagent.core.DataRevision
 import java.io.File
 
 object ImportStore {
@@ -37,6 +38,7 @@ object ImportStore {
             lastImportError = "Import error: ${error.javaClass.simpleName}: ${error.message ?: "unknown"}"
         }
         context.openFileOutput("last-import.txt", Context.MODE_PRIVATE).bufferedWriter().use { it.write(lastImportError) }
+        DataRevision.changed()
         return ImportResult(lastImportError)
     }
 

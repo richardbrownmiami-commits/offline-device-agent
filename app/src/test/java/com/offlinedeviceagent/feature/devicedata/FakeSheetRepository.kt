@@ -59,7 +59,8 @@ class FakeSheetRepository : SheetRepository {
         }
 
     private fun value(row: StoredRow, column: DataColumn): String = when (column) {
-        DataColumn.TIME -> "today"
+        DataColumn.TIME -> java.time.Instant.ofEpochMilli(row.time)
+            .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
         DataColumn.FROM -> row.fromName
         DataColumn.MESSAGE -> row.message.orEmpty()
         DataColumn.SOURCE -> row.sourceApp.orEmpty()

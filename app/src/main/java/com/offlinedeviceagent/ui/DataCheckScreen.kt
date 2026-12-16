@@ -35,7 +35,10 @@ import com.offlinedeviceagent.data.DeviceDatabase
 import com.offlinedeviceagent.data.RoomSheetRepository
 import com.offlinedeviceagent.feature.devicedata.DeviceDataFeature
 import com.offlinedeviceagent.feature.devicedata.IndexStore
+import org.json.JSONObject
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun DataCheckScreen(onBack: () -> Unit) {
@@ -60,63 +63,97 @@ fun DataCheckScreen(onBack: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().padding(12.dp).verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
     ) {
         TextButton(onClick = onBack) { Text("Back") }
-        Text(counts)
-        Text("Notifications")
-        notifications.forEach { Text(it) }
-        Text("SMS")
-        smsRows.forEach { Text(it) }
-        Text("Calls")
-        callRows.forEach { Text(it) }
-        Text(permissionAndImportReport(context))
-        Text("Engine decisions")
-        decisions.forEach {
-            Text("${it.stage} | ${it.matchedHeadings} | ${it.score} | ${it.filters} | ${it.rowCount} | ${it.elapsedMillis} ms")
+        AppCard {
+            Text(counts)
+            androidx.compose.foundation.layout.Row(
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            ) {
+                StatusChip("SMS", permissionStatus(context, Manifest.permission.READ_SMS))
+                StatusChip("Calls", permissionStatus(context, Manifest.permission.READ_CALL_LOG))
+                StatusChip("Contacts", permissionStatus(context, Manifest.permission.READ_CONTACTS))
+            }
+            Text(permissionAndImportReport(context))
+        }
+        AppCard {
+            Text("Notifications", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                StatusChip("Rows", notifications.size.toString())
+            notifications.forEach { Text(it) }
+        }
+        AppCard {
+            Text("SMS", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+            smsRows.forEach { Text(it) }
+        }
+        AppCard {
+            Text("Calls", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+            callRows.forEach { Text(it) }
+        }
+        AppCard {
+            Text("Engine decisions", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+            decisions.forEach {
+                Text("${it.stage} | ${it.matchedHeadings} | ${it.score} | ${it.filters} | ${it.rowCount} | ${it.elapsedMillis} ms")
+            }
         }
         TextButton(onClick = {
-            val store = IndexStore { name ->
-                context.assets.open("index/$name").bufferedReader().use { it.readText() }
+            scope.launch {
+                val (replies, newDecisions) = withContext(Dispatchers.Default) {
+                    val questions = JSONObject(
+                        context.assets.open("index/chat.json").bufferedReader().use { it.readText() },
+                    ).getJSONArray("dataCheckSamples")
+                    val output = mutableListOf<String>()
+                    val recorded = mutableListOf<EngineDecision>()
+                    (0 until questions.length()).forEach { index ->
+                        val question = questions.getString(index)
+                        val store = IndexStore { name ->
+                            context.assets.open("index/$name").bufferedReader().use { it.readText() }
+                        }
+                        val router = FeatureRouter(
+                            listOf(
+                                DeviceDataFeature(
+                                    RoomSheetRepository(db.deviceDao()),
+                                    store,
+                                    recordDecision = { recorded += it },
+                                ),
+                            ),
+                            ConversationFallback(store.loadGlobalTriggers().conversationFallback),
+                        )
+                        output += "$question\n${router.handle(question).text}"
+                    }
+                    output to recorded
+                }
+                sampleReplies.clear()
+                sampleReplies.addAll(replies)
+                decisions.addAll(0, newDecisions)
+                while (decisions.size > 100) decisions.removeAt(decisions.size - 1)
             }
-            val router = FeatureRouter(
-                listOf(DeviceDataFeature(RoomSheetRepository(db.deviceDao()), store) {
-                    decisions.add(0, it)
-                    if (decisions.size > 100) decisions.removeAt(decisions.size - 1)
-                }),
-                ConversationFallback(store.loadGlobalTriggers().conversationFallback),
-            )
-            sampleReplies.clear()
-            listOf(
-                "check latest notification from mom",
-                "show missed calls",
-                "tell me notification in hours",
-                "check calls",
-                "check mom today",
-                "check sms from mom",
-                "check notifications today",
-                "check outgoing calls latest",
-            ).forEach { sampleReplies += "${it}\n${router.handle(it).text}" }
         }) { Text("Run sample questions") }
-        sampleReplies.forEach { Text(it) }
-        Text("Last crash")
-        Text(CrashReporter.lastCrash(context))
-        TextButton(onClick = {
-            val report = buildReport(context, counts, decisions)
-            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText("Offline Device Agent report", report))
-        }) { Text("Copy report") }
+        AppCard {
+            sampleReplies.forEach { Text(it) }
+            Text("Last crash", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+            Text(CrashReporter.lastCrash(context))
+            PrimaryButton("Copy report") {
+                val report = buildReport(context, counts, decisions)
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("Offline Device Agent report", report))
+            }
+        }
     }
 }
 
 private fun permissionAndImportReport(context: Context): String {
-    fun status(permission: String) =
-        if (androidx.core.content.ContextCompat.checkSelfPermission(context, permission) ==
-            PackageManager.PERMISSION_GRANTED
-        ) "granted" else "not granted"
-    return "SMS ${status(Manifest.permission.READ_SMS)}; calls ${status(Manifest.permission.READ_CALL_LOG)}; " +
-        "contacts ${status(Manifest.permission.READ_CONTACTS)}; import ${ImportStore.persistedImportStatus(context)}"
+    return "SMS ${permissionStatus(context, Manifest.permission.READ_SMS)}; " +
+        "calls ${permissionStatus(context, Manifest.permission.READ_CALL_LOG)}; " +
+        "contacts ${permissionStatus(context, Manifest.permission.READ_CONTACTS)}; " +
+        "import ${ImportStore.persistedImportStatus(context)}"
 }
+
+private fun permissionStatus(context: Context, permission: String): String =
+    if (androidx.core.content.ContextCompat.checkSelfPermission(context, permission) ==
+        PackageManager.PERMISSION_GRANTED
+    ) "granted" else "not granted"
 
 private fun buildReport(
     context: Context,
@@ -125,9 +162,9 @@ private fun buildReport(
 ): String {
     val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
     val decisionsText = decisions.take(100).joinToString("\n") {
-        "${it.stage}|${it.matchedHeadings}|${it.score}|${it.filters}|${it.rowCount}|${it.elapsedMillis}ms"
+        "${it.stage}|${it.matchedHeadings}|${it.score}|${it.rowCount}|${it.elapsedMillis}ms"
     }
-    val crash = CrashReporter.lastCrash(context)
+    val hasCrash = CrashReporter.lastCrash(context).isNotBlank()
     return buildString {
         append("App version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n")
         append("Device model: ${Build.MODEL}\n")
@@ -136,6 +173,6 @@ private fun buildReport(
         append("Counts: $counts\n")
         append(permissionAndImportReport(context)).append('\n')
         append("Last decisions:\n").append(decisionsText).append('\n')
-        append("Last crash:\n").append(crash)
+        append("Last crash recorded: ").append(hasCrash)
     }
 }

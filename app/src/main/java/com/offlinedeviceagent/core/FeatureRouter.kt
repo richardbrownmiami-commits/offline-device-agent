@@ -3,6 +3,7 @@ package com.offlinedeviceagent.core
 class FeatureRouter(
     private val features: List<Feature>,
     private val fallback: ConversationFallback,
+    private val progress: EngineProgress? = null,
 ) {
     private var activeSession: Session? = null
 
@@ -18,11 +19,13 @@ class FeatureRouter(
     }
 
     fun handle(text: String, nowMillis: Long = System.currentTimeMillis()): RouteResult {
+        progress?.onProgress(Stage.DETECT, null)
         activeSession?.let { session ->
             val reply = session.handle(text, nowMillis)
             if (reply.active) {
                 return RouteResult(reply.text, reply.banner ?: session.banner)
             }
+            progress?.onProgress(Stage.ANSWER, null)
             activeSession = null
             return RouteResult(reply.text, null)
         }
@@ -33,10 +36,14 @@ class FeatureRouter(
                     activeSession = decision.session
                     return RouteResult(decision.firstReply, decision.session.banner)
                 }
-                is StartDecision.NearMiss -> return RouteResult(decision.helpReply, null)
+                is StartDecision.NearMiss -> {
+                    progress?.onProgress(Stage.ANSWER, null)
+                    return RouteResult(decision.helpReply, null)
+                }
                 StartDecision.NoMatch -> Unit
             }
         }
+        progress?.onProgress(Stage.ANSWER, null)
         return RouteResult(fallback.reply(), null)
     }
 }

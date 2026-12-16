@@ -41,6 +41,15 @@ data class QueryFilters(
         if (newestFirst) values += "newest first"
         return values.joinToString(" / ")
     }
+
+    fun clear(column: DataColumn): QueryFilters = when (column) {
+        DataColumn.TIME -> copy(timeFrom = null, timeUntil = null)
+        DataColumn.FROM -> copy(fromName = null, fromNames = null)
+        DataColumn.MESSAGE -> copy(messageContains = null)
+        DataColumn.SOURCE -> copy(sourceApp = null, sourceApps = null)
+        DataColumn.DURATION -> copy(durationMinSec = null, durationMaxSec = null)
+        DataColumn.STATUS -> copy(status = null)
+    }
 }
 
 data class StoredRow(
@@ -71,3 +80,11 @@ data class EngineDecision(
     val rowCount: Int,
     val elapsedMillis: Long,
 )
+
+object DataRevision {
+    private val revision = java.util.concurrent.atomic.AtomicLong(0)
+    fun current(): Long = revision.get()
+    fun changed() {
+        revision.incrementAndGet()
+    }
+}

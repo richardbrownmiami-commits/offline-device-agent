@@ -1,0 +1,90 @@
+{
+  "notification": {
+    "time": {
+      "id": "time", "heading": "Time", "referenceWords": ["today", "yesterday", "week", "hours", "hour", "day", "days", "latest", "newest", "recent", "last", "previous", "earlier", "since", "morning"],
+      "cueWords": ["time", "when", "today", "yesterday", "hour", "hours", "day", "days", "week", "earlier", "since", "morning"],
+      "valueSource": "timeWindows", "filterType": "window", "question": "How many hours?", "askTemplate": "How many hours?",
+      "unknownTemplate": "I don't understand that time. {question}", "multipleTemplate": "{matches} matches {values}. Which one, or say all?",
+      "breakdownTemplate": "By day: {values}. How many hours?", "breakdownOrder": 2
+    },
+    "from": {
+      "id": "from", "heading": "From", "referenceWords": ["from", "by", "sender", "who"],
+      "cueWords": ["from", "by", "sender", "who"], "valueSource": "stored", "filterType": "equals",
+      "question": "Which sender?", "askTemplate": "Which sender? {values} or say any.",
+      "unknownTemplate": "I don't see '{value}' in your {sheet}. Names I have: {values}. Say one of them, or any.",
+      "multipleTemplate": "{matches} matches {values}. Which one, or say all?",
+      "breakdownTemplate": "By sender: {values}. Which sender?", "breakdownOrder": 1
+    },
+    "message": {
+      "id": "message", "heading": "Message", "referenceWords": ["containing", "contains", "about", "saying", "with", "word"],
+      "cueWords": ["containing", "contains", "about", "saying", "with", "word"], "valueSource": "freeText", "filterType": "contains",
+      "question": "What text should the message contain? For example: invoice", "askTemplate": "What text should the message contain? For example: invoice",
+      "unknownTemplate": "I don't understand '{value}'. {question}", "multipleTemplate": "{matches} matches {values}. Which one, or say all?",
+      "breakdownTemplate": "", "breakdownOrder": null
+    },
+    "source": {
+      "id": "source", "heading": "Source/App", "referenceWords": ["app", "source", "via"],
+      "cueWords": ["app", "source", "via"], "valueSource": "stored", "filterType": "equals",
+      "question": "Which app?", "askTemplate": "Which app? {values} or say any.",
+      "unknownTemplate": "I don't see '{value}' in your {sheet}. Apps I have: {values}. Say one of them, or any.",
+      "multipleTemplate": "{matches} matches {values}. Which one, or say all?",
+      "breakdownTemplate": "By app: {values}. Which app?", "breakdownOrder": 3
+    }
+  },
+  "sms": {
+    "time": {
+      "id": "time", "heading": "Time", "referenceWords": ["today", "yesterday", "week", "hours", "hour", "day", "days", "latest", "newest", "recent", "last", "previous", "earlier", "since", "morning"],
+      "cueWords": ["time", "when", "today", "yesterday", "hour", "hours", "day", "days", "week", "earlier", "since", "morning"],
+      "valueSource": "timeWindows", "filterType": "window", "question": "How many hours?", "askTemplate": "How many hours?",
+      "unknownTemplate": "I don't understand that time. {question}", "multipleTemplate": "{matches} matches {values}. Which one, or say all?",
+      "breakdownTemplate": "By day: {values}. How many hours?", "breakdownOrder": 2
+    },
+    "from": {
+      "id": "from", "heading": "From", "referenceWords": ["from", "by", "sender", "who"],
+      "cueWords": ["from", "by", "sender", "who"], "valueSource": "stored", "filterType": "equals",
+      "question": "Which sender?", "askTemplate": "Which sender? {values} or say any.",
+      "unknownTemplate": "I don't see '{value}' in your {sheet}. Names I have: {values}. Say one of them, or any.",
+      "multipleTemplate": "{matches} matches {values}. Which one, or say all?",
+      "breakdownTemplate": "By sender: {values}. Which sender?", "breakdownOrder": 1
+    },
+    "message": {
+      "id": "message", "heading": "Message", "referenceWords": ["containing", "contains", "about", "saying", "with", "word"],
+      "cueWords": ["containing", "contains", "about", "saying", "with", "word"], "valueSource": "freeText", "filterType": "contains",
+      "question": "What text should the message contain? For example: invoice", "askTemplate": "What text should the message contain? For example: invoice",
+      "unknownTemplate": "I don't understand '{value}'. {question}", "multipleTemplate": "{matches} matches {values}. Which one, or say all?",
+      "breakdownTemplate": "", "breakdownOrder": null
+    }
+  },
+  "call": {
+    "time": {
+      "id": "time", "heading": "Time", "referenceWords": ["today", "yesterday", "week", "hours", "hour", "day", "days", "latest", "newest", "recent", "last", "previous", "earlier", "since", "morning"],
+      "cueWords": ["time", "when", "today", "yesterday", "hour", "hours", "day", "days", "week", "earlier", "since", "morning"],
+      "valueSource": "timeWindows", "filterType": "window", "question": "How many hours?", "askTemplate": "How many hours?",
+      "unknownTemplate": "I don't understand that time. {question}", "multipleTemplate": "{matches} matches {values}. Which one, or say all?",
+      "breakdownTemplate": "By day: {values}. How many hours?", "breakdownOrder": 2
+    },
+    "from": {
+      "id": "from", "heading": "From", "referenceWords": ["from", "by", "sender", "who"],
+      "cueWords": ["from", "by", "sender", "who"], "valueSource": "stored", "filterType": "equals",
+      "question": "Which caller?", "askTemplate": "Which caller? {values} or say any.",
+      "unknownTemplate": "I don't see '{value}' in your call. Names I have: {values}. Say one of them, or any.",
+      "multipleTemplate": "{matches} matches {values}. Which one, or say all?",
+      "breakdownTemplate": "By caller: {values}. Which caller?", "breakdownOrder": 1
+    },
+    "duration": {
+      "id": "duration", "heading": "Duration", "referenceWords": ["duration", "long", "seconds", "minutes"],
+      "cueWords": ["duration", "long", "over", "under", "seconds", "second", "minutes", "minute"],
+      "valueSource": "numberRange", "filterType": "range", "question": "What duration? For example: over 2 minutes",
+      "askTemplate": "What duration? For example: over 2 minutes", "unknownTemplate": "I don't understand '{value}'. {question}",
+      "multipleTemplate": "{matches} matches {values}. Which one, or say all?", "breakdownTemplate": "", "breakdownOrder": null
+    },
+    "status": {
+      "id": "status", "heading": "Status", "referenceWords": ["status", "missed", "received", "incoming", "outgoing", "answered"],
+      "cueWords": ["status", "missed", "received", "incoming", "outgoing", "answered", "rejected", "blocked", "voicemail"],
+      "valueSource": "statusList", "filterType": "equals",             "question": "{askStatus}", "askTemplate": "{askStatus} {values} or say any.",
+      "unknownTemplate": "I don't see '{value}' in your call. Statuses I have: {values}. Say one of them, or any.",
+      "multipleTemplate": "{matches} matches {values}. Which one, or say all?",
+      "breakdownTemplate": "By status: {values}. {askStatus}", "breakdownOrder": 3
+    }
+  }
+}

@@ -15,6 +15,7 @@ data class GlobalTriggerIndex(
     val events: List<EventWord>,
     val columns: Map<SheetKind, Map<String, DataColumn>>,
     val stopWords: List<List<String>>,
+    val ignoreStoredWords: Set<String>,
     val stopReply: String,
     val nearMiss: String,
     val conversationFallback: String,
@@ -35,6 +36,22 @@ data class SessionIndex(
     val groups: Map<String, SourceGroup>,
     val templates: Map<String, String>,
     val breakdownOrder: List<DataColumn>,
+    val definitions: Map<DataColumn, ColumnDefinition>,
+)
+
+data class ColumnDefinition(
+    val id: String,
+    val heading: String,
+    val referenceWords: List<String>,
+    val cueWords: List<String>,
+    val valueSource: String,
+    val filterType: String,
+    val question: String,
+    val askTemplate: String,
+    val unknownTemplate: String,
+    val multipleTemplate: String,
+    val breakdownTemplate: String,
+    val breakdownOrder: Int?,
 )
 
 data class SourceGroup(
@@ -56,7 +73,7 @@ class IndexStore(private val readAsset: (String) -> String) {
             }
         }.sortedByDescending { it.words.size }
 
-        val columnsObject = source.getJSONObject("columns")
+        val columnsObject = JSONObject(readAsset("columns.json"))
         val columns = buildMap {
             columnsObject.keys().forEach { sheet ->
                 val kind = sheetKind(sheet)
@@ -64,8 +81,8 @@ class IndexStore(private val readAsset: (String) -> String) {
                 val terms = buildMap {
                     columnObject.keys().forEach { column ->
                         val heading = dataColumn(column)
-                        columnObject.getJSONArray(column).strings().forEach { word ->
-                            put(word.lowercase(), heading)
+                        columnObject.getJSONObject(column).getJSONArray("referenceWords").strings().forEach { phrase ->
+                            tokenizePhrase(phrase).forEach { word -> put(word, heading) }
                         }
                     }
                 }
@@ -77,6 +94,7 @@ class IndexStore(private val readAsset: (String) -> String) {
             events = events,
             columns = columns,
             stopWords = source.getJSONArray("stopWords").strings().map(::tokenizePhrase),
+            ignoreStoredWords = source.optJSONArray("ignoreStoredWords")?.strings()?.toSet().orEmpty(),
             stopReply = source.getString("stopReply"),
             nearMiss = source.getString("nearMiss"),
             conversationFallback = source.getString("conversationFallback"),
@@ -118,6 +136,29 @@ class IndexStore(private val readAsset: (String) -> String) {
         val templates = buildMap {
             templatesJson.keys().forEach { put(it, templatesJson.getString(it)) }
         }
+        val definitionsObject = JSONObject(readAsset("columns.json")).getJSONObject(sheet.assetName())
+        val definitions = buildMap {
+            definitionsObject.keys().forEach { key ->
+                val json = definitionsObject.getJSONObject(key)
+                put(
+                    dataColumn(key),
+                    ColumnDefinition(
+                        id = json.getString("id"),
+                        heading = json.getString("heading"),
+                        referenceWords = json.getJSONArray("referenceWords").strings(),
+                        cueWords = json.getJSONArray("cueWords").strings(),
+                        valueSource = json.getString("valueSource"),
+                        filterType = json.getString("filterType"),
+                        question = json.getString("question"),
+                        askTemplate = json.getString("askTemplate"),
+                        unknownTemplate = json.getString("unknownTemplate"),
+                        multipleTemplate = json.getString("multipleTemplate"),
+                        breakdownTemplate = json.getString("breakdownTemplate"),
+                        breakdownOrder = json.optInt("breakdownOrder").takeUnless { json.isNull("breakdownOrder") },
+                    ),
+                )
+            }
+        }
         return SessionIndex(
             sheetName = json.getString("sheet"),
             columns = columns,
@@ -132,8 +173,22 @@ class IndexStore(private val readAsset: (String) -> String) {
             switchEvents = switchEvents,
             groups = groups,
             templates = templates,
-            breakdownOrder = json.getJSONArray("breakdownOrder").strings().map(::dataColumn),
+            breakdownOrder = definitions.entries
+                .filter { it.value.breakdownOrder != null }
+                .sortedBy { it.value.breakdownOrder }
+                .map { it.key },
+            definitions = definitions,
         )
+    }
+
+    fun loadGroups(): Map<String, SourceGroup> {
+        val groupsJson = JSONObject(readAsset("groups.json")).getJSONObject("groups")
+        return buildMap {
+            groupsJson.keys().forEach { key ->
+                val group = groupsJson.getJSONObject(key)
+                put(key, SourceGroup(group.getJSONArray("apps").strings(), group.getJSONArray("senders").strings()))
+            }
+        }
     }
 
     fun loadNormalizer(): Pair<Map<String, String>, Map<String, String>> {

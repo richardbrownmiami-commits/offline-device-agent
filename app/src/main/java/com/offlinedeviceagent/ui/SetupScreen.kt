@@ -47,42 +47,45 @@ fun SetupScreen(onBack: () -> Unit) {
         contactStatus = permissionStatus(context, Manifest.permission.READ_CONTACTS)
     }
 
-    Column(Modifier.fillMaxSize().padding(12.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack) { Text("Back") }
-        Text("SMS: $smsStatus")
-        TextButton(onClick = { smsPermission.launch(Manifest.permission.READ_SMS) }) { Text("Grant SMS") }
-        Text("Call log: $callStatus")
-        TextButton(onClick = { callPermission.launch(Manifest.permission.READ_CALL_LOG) }) { Text("Grant call log") }
-        Text("Contacts: $contactStatus")
-        TextButton(onClick = { contactPermission.launch(Manifest.permission.READ_CONTACTS) }) { Text("Grant contacts") }
-        Text("Notification access: ${if (notificationAccess(context)) "enabled" else "disabled"}")
-        TextButton(onClick = {
-            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }) { Text("Open Notification access") }
-        val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        val batteryExempt = powerManager.isIgnoringBatteryOptimizations(context.packageName)
-        Text("Battery optimization: ${if (batteryExempt) "exempt" else "not exempt"}")
-        TextButton(onClick = {
-            context.startActivity(
-                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                    .setData(Uri.parse("package:${context.packageName}"))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }) { Text("Request battery exemption") }
-        Text("Android can remove app permissions after extended periods of not using the app. Review it under App info > Permissions.")
-        TextButton(onClick = {
-            context.startActivity(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                    .setData(Uri.parse("package:${context.packageName}"))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }) { Text("Open unused-app permission settings") }
-        TextButton(onClick = {
-            scope.launch {
-                importStatus = ImportStore.import(context).message
-            }
-        }) { Text("Import now") }
-        Text(importStatus)
+        AppCard {
+            Text("Device access", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+            StatusChip("SMS", smsStatus)
+            TextButton(onClick = { smsPermission.launch(Manifest.permission.READ_SMS) }) { Text("Grant SMS") }
+            StatusChip("Call log", callStatus)
+            TextButton(onClick = { callPermission.launch(Manifest.permission.READ_CALL_LOG) }) { Text("Grant call log") }
+            StatusChip("Contacts", contactStatus)
+            TextButton(onClick = { contactPermission.launch(Manifest.permission.READ_CONTACTS) }) { Text("Grant contacts") }
+            StatusChip("Notification access", if (notificationAccess(context)) "enabled" else "disabled")
+            TextButton(onClick = {
+                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }) { Text("Open Notification access") }
+            val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+            val batteryExempt = powerManager.isIgnoringBatteryOptimizations(context.packageName)
+            StatusChip("Battery optimization", if (batteryExempt) "exempt" else "not exempt")
+            TextButton(onClick = {
+                context.startActivity(
+                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                        .setData(Uri.parse("package:${context.packageName}"))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }) { Text("Request battery exemption") }
+            Text("Android can remove app permissions after extended periods of not using the app. Review it under App info > Permissions.")
+            TextButton(onClick = {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData(Uri.parse("package:${context.packageName}"))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }) { Text("Open unused-app permission settings") }
+            TextButton(onClick = {
+                scope.launch {
+                    importStatus = ImportStore.import(context).message
+                }
+            }) { Text("Import now") }
+            Text(importStatus)
+        }
     }
 }
 

@@ -20,11 +20,12 @@
     "call": {
       "time": ["today", "yesterday", "week", "hours", "hour", "day", "days", "latest", "newest", "recent", "last", "previous", "earlier", "since", "morning"],
       "from": ["from", "by", "sender", "who"],
-      "status": ["missed", "received", "incoming", "outgoing", "answered", "rejected", "blocked", "voicemail"],
+      "status": ["status", "missed", "received", "incoming", "outgoing", "answered", "rejected", "blocked", "voicemail"],
       "duration": ["duration", "long", "seconds", "second", "minutes", "minute"]
     }
   },
   "stopWords": ["don't", "dont", "do not", "stop", "not"],
+  "ignoreStoredWords": ["my", "me", "the", "a", "an", "and", "please", "in", "on", "for", "of", "any", "all"],
   "stopReply": "Okay, I won't do that.",
   "nearMiss": "I can filter {sheet} by {columns}. Example: check latest notification from Mom.",
   "conversationFallback": "I can answer questions about your notifications, texts and calls. Try: check missed calls today."

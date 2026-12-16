@@ -1,0 +1,18 @@
+{
+  "emptyExamples": [
+    "check latest notification from Mom",
+    "show bank notifications",
+    "check calls from"
+  ],
+  "dataCheckSamples": [
+    "check latest notification from Mom",
+    "show bank notifications",
+    "check Mom notifications today",
+    "check calls from",
+    "check calls from Zed",
+    "check calls from Raj",
+    "show texts from Rahul",
+    "tell me notification in hours",
+    "check missed calls"
+  ]
+}

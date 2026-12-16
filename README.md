@@ -19,7 +19,19 @@ Offline Device Agent is a Kotlin/Jetpack Compose Android app that answers fixed 
 
 ## Use
 
-Open Chat and try `check latest notification from mom`, `show missed calls`, or `tell me notification in hours`. Open the top-menu Data check screen to view stored rows, counts, sample questions, engine decisions, and the last crash.
+Open Chat and try `check latest notification from Mom`, `show bank notifications`, or `check calls from`. Open the overflow-menu Data check screen to view stored rows, counts, sample questions, engine decisions, and the last crash.
+
+## Physical phone checklist
+
+- [ ] Open the keyboard: the input row sits directly above the keyboard with at most 8dp gap and the header is still visible.
+- [ ] Send `check latest notification from Mom`: the session bar is one line, pinned, and Cancel is reachable without scrolling.
+- [ ] `show bank notifications` starts a session.
+- [ ] `check Mom notifications today` shows `From = Mom` in the filter line.
+- [ ] `check calls from` asks `Which caller?` and shows available names.
+- [ ] Rotate the phone: the chat stays.
+- [ ] Switch to dark mode and confirm the screen theme.
+
+Phone behavior and appearance remain **NOT verified** until checked on the target Android 11 ARMv7a device.
 
 ## Debug keystore secret
 

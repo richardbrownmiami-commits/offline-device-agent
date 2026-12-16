@@ -44,7 +44,7 @@ object QueryBuilder {
         require(column in columnsFor(sheet))
         val (where, args) = conditions(sheet, filters, excludedColumn = column)
         val sqlColumn = when (column) {
-            DataColumn.TIME -> "date(time / 1000, 'unixepoch')"
+            DataColumn.TIME -> "date(time / 1000, 'unixepoch', 'localtime')"
             else -> columnByHeading.getValue(column)
         }
         return SimpleSQLiteQuery(

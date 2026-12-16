@@ -4,7 +4,7 @@
     "time": ["time", "when"],
     "from": ["from", "by", "sender", "who"],
     "duration": ["duration", "long", "seconds", "second", "minutes", "minute"],
-    "status": ["missed", "received", "incoming", "outgoing", "answered", "rejected", "blocked", "voicemail"]
+    "status": ["status", "missed", "received", "incoming", "outgoing", "answered", "rejected", "blocked", "voicemail"]
   },
   "sessionWords": {
     "any": ["any", "skip", "all"],
@@ -46,7 +46,7 @@
     "showing": "Showing the newest {shown} of {count}.",
     "noRowsAfterEdit": "No rows match: {filters}.",
     "askFrom": "Which caller?",
-    "askStatus": "Which call status?",
+    "askStatus": "Which status?",
     "askDuration": "What duration range?",
     "finishReply": "Done.",
     "stopReply": "Okay, I won't do that.",
@@ -58,5 +58,5 @@
     "durationMinutes": "{n} minutes",
     "durationHours": "{n} hours"
   },
-  "breakdownOrder": ["from", "time"]
+  "breakdownOrder": ["from", "time", "status"]
 }
